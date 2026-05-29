@@ -81,4 +81,128 @@ describe("Order repository test", () => {
       ],
     });
   });
+
+  it("should find an order", async () => {
+    const customerRepository = new CustomerRepository();
+    const customer = new Customer("123", "Customer 1");
+    const address = new Address("Street 1", 1, "Zipcode 1", "City 1");
+    customer.changeAddress(address);
+    await customerRepository.create(customer);
+
+    const productRepository = new ProductRepository();
+    const product = new Product("123", "Product 1", 10);
+    await productRepository.create(product);
+
+    const orderItem = new OrderItem(
+      "1",
+      product.name,
+      product.price,
+      product.id,
+      2
+    );
+
+    const order = new Order("123", "123", [orderItem]);
+
+    const orderRepository = new OrderRepository();
+    await orderRepository.create(order);
+
+    const foundOrder = await orderRepository.find(order.id);
+
+    expect(foundOrder).toStrictEqual(order);
+  });
+
+  it("should throw an error when order is not found", async () => {
+    const orderRepository = new OrderRepository();
+
+    await expect(orderRepository.find("does-not-exist")).rejects.toThrow(
+      "Order not found"
+    );
+  });
+
+  it("should find all orders", async () => {
+    const customerRepository = new CustomerRepository();
+    const customer = new Customer("123", "Customer 1");
+    const address = new Address("Street 1", 1, "Zipcode 1", "City 1");
+    customer.changeAddress(address);
+    await customerRepository.create(customer);
+
+    const productRepository = new ProductRepository();
+    const product = new Product("123", "Product 1", 10);
+    await productRepository.create(product);
+
+    const orderItem1 = new OrderItem("1", product.name, product.price, product.id, 2);
+    const order1 = new Order("o1", "123", [orderItem1]);
+
+    const orderItem2 = new OrderItem("2", product.name, product.price, product.id, 5);
+    const order2 = new Order("o2", "123", [orderItem2]);
+
+    const orderRepository = new OrderRepository();
+    await orderRepository.create(order1);
+    await orderRepository.create(order2);
+
+    const orders = await orderRepository.findAll();
+
+    expect(orders).toHaveLength(2);
+    expect(orders).toContainEqual(order1);
+    expect(orders).toContainEqual(order2);
+  });
+
+  it("should update an order changing the quantity of an item", async () => {
+    const customerRepository = new CustomerRepository();
+    const customer = new Customer("123", "Customer 1");
+    const address = new Address("Street 1", 1, "Zipcode 1", "City 1");
+    customer.changeAddress(address);
+    await customerRepository.create(customer);
+
+    const productRepository = new ProductRepository();
+    const product = new Product("123", "Product 1", 10);
+    await productRepository.create(product);
+
+    const orderItem = new OrderItem("1", product.name, product.price, product.id, 2);
+    const order = new Order("123", "123", [orderItem]);
+
+    const orderRepository = new OrderRepository();
+    await orderRepository.create(order);
+
+    const updatedItem = new OrderItem("1", product.name, product.price, product.id, 5);
+    const updatedOrder = new Order("123", "123", [updatedItem]);
+
+    await orderRepository.update(updatedOrder);
+
+    const foundOrder = await orderRepository.find("123");
+
+    expect(foundOrder).toStrictEqual(updatedOrder);
+    expect(foundOrder.total()).toBe(50);
+  });
+
+  it("should update an order adding a new item", async () => {
+    const customerRepository = new CustomerRepository();
+    const customer = new Customer("123", "Customer 1");
+    const address = new Address("Street 1", 1, "Zipcode 1", "City 1");
+    customer.changeAddress(address);
+    await customerRepository.create(customer);
+
+    const productRepository = new ProductRepository();
+    const product1 = new Product("p1", "Product 1", 10);
+    const product2 = new Product("p2", "Product 2", 20);
+    await productRepository.create(product1);
+    await productRepository.create(product2);
+
+    const orderItem1 = new OrderItem("1", product1.name, product1.price, product1.id, 2);
+    const order = new Order("123", "123", [orderItem1]);
+
+    const orderRepository = new OrderRepository();
+    await orderRepository.create(order);
+
+    const orderItem2 = new OrderItem("2", product2.name, product2.price, product2.id, 3);
+    const updatedOrder = new Order("123", "123", [orderItem1, orderItem2]);
+
+    await orderRepository.update(updatedOrder);
+
+    const foundOrder = await orderRepository.find("123");
+
+    expect(foundOrder).toStrictEqual(updatedOrder);
+    expect(foundOrder.items).toHaveLength(2);
+    expect(foundOrder.total()).toBe(80);
+  });
 });
