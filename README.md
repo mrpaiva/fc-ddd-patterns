@@ -58,3 +58,46 @@ npm test
 O script `test` executa primeiro a verificação de tipos (`tsc --noEmit`) e, em
 seguida, toda a suíte de testes com o Jest. Ao final, todos os testes devem
 passar (verdes).
+
+---
+
+# Desafio Domain Events — Customer
+
+Além do `OrderRepository`, este projeto também implementa o padrão **Domain
+Events** para o agregado `Customer`, com dois eventos de domínio e seus handlers.
+
+## Eventos e Handlers
+
+Localização: `src/domain/customer/event/`.
+
+### `CustomerCreatedEvent`
+
+Disparado quando um novo `Customer` é criado. Possui **dois handlers
+independentes**:
+
+| Handler | Saída no console |
+|---------|------------------|
+| `EnviaConsoleLog1Handler` | `Esse é o primeiro console.log do evento: CustomerCreated` |
+| `EnviaConsoleLog2Handler` | `Esse é o segundo console.log do evento: CustomerCreated` |
+
+### `CustomerAddressChangedEvent`
+
+Disparado quando o endereço do `Customer` é alterado. Transporta o `id`, o
+`name` e o novo `address` do cliente.
+
+| Handler | Saída no console |
+|---------|------------------|
+| `EnviaConsoleLogHandler` | `Endereço do cliente: {id}, {nome} alterado para: {endereco}` |
+
+## Testes
+
+Os testes ficam em `src/domain/customer/event/customer.event.spec.ts` e usam o
+`EventDispatcher` (`src/domain/@shared/event/`) para registrar os handlers,
+disparar os eventos via `notify(...)` e verificar — com `jest.spyOn` — que cada
+handler foi executado e que a mensagem correta foi impressa no console.
+
+A execução dos testes é a mesma do desafio anterior:
+
+```bash
+npm test
+```
